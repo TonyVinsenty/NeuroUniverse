@@ -1,0 +1,30 @@
+name: neurouniverse
+
+x-bot-base: &bot-base
+  build:
+    context: .
+  restart: unless-stopped
+
+services:
+  # --- Example bot: goroscop ---
+  # Create files:
+  # - instances/goroscop/.env
+  # - instances/goroscop/data/ (SQLite will be stored here)
+  goroscop-bot:
+    <<: *bot-base
+    command: ["python", "-m", "app.bot"]
+    volumes:
+      - ./instances/goroscop/.env:/app/.env:ro
+      - ./instances/goroscop/data:/app/data
+
+  goroscop-worker:
+    <<: *bot-base
+    command: ["python", "-m", "app.worker"]
+    volumes:
+      - ./instances/goroscop/.env:/app/.env:ro
+      - ./instances/goroscop/data:/app/data
+
+  # --- Add more bots by copying the two services above ---
+  # proverb-bot / proverb-worker -> ./instances/proverb/...
+  # news-bot / news-worker       -> ./instances/news/...
+  # fairytale-bot / fairytale-worker -> ./instances/fairytale/...
